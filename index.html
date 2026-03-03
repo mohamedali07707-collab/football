@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز ملعب - Booking</title>
+    <!--
+    ============================================
+    📋 إعدادات المشروع - Project Configuration
+    ============================================
+    
+    للتعديل على الإعدادات، راجع التعليقات في ملف JavaScript أدناه
+    To modify settings, see comments in JavaScript section below
+    
+    الإعدادات القابلة للتعديل:
+    - pricing: أسعار الساعة حسب عدد الأشخاص
+    - whatsappNumber: رقم الواتساب
+    -Constraints: الحد الأدنى والأقصى للأرقام
+    -->
+    <style>
+        /* 
+        ============================================
+        CSS Reset - إعادة تعيين CSS
+        ============================================
+        */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /*
+        ============================================
+        CSS Variables - متغيرات CSS
+        ============================================
+        */
+        :root {
+            /* الألوان الرئيسية */
+            --primary-color: #2E7D32;
+            --primary-light: #4CAF50;
+            --primary-dark: #1B5E20;
+            --accent-color: #FF9800;
+            --accent-light: #FFB74D;
+            
+            /* ألوان الخلفية */
+            --bg-main: #f5f7fa;
+            --bg-card: #ffffff;
+            --bg-input: #fafafa;
+            
+            /* ألوان النص */
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --text-placeholder: #999999;
+            
+            /* ألوان الحالة */
+            --success-color: #4CAF50;
+            --error-color: #f44336;
+            --warning-color: #FF9800;
+            
+            /* الظلال */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+            
+            /* الحواف */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            
+            /* الانتقالات */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.4s ease;
+        }
+
+        /*
+        ============================================
+        Base Styles - الأنماط الأساسية
+        ============================================
+        */
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', Verdana, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* دعم الخطوط العربية */
+        @font-face {
+            font-family: 'Arabic';
+            src: local('Segoe UI'), local('Tahoma');
+        }
+
+        /*
+        ============================================
+        Layout - التخطيط
+        ============================================
+        */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .booking-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /*
+        ============================================
+        Form Styles - أنماط النموذج
+        ============================================
+        */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .form-label .required {
+            color: var(--error-color);
+            margin-right: 4px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-family: inherit;
+            background: var(--bg-input);
+            transition: all var(--transition-normal);
+            text-align: right;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-placeholder);
+        }
+
+        .form-input.error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.15);
+        }
+
+        .form-input.success {
+            border-color: var(--success-color);
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* حقل رقم الهاتف - تنسيق خاص */
+        input[type="tel"] {
+            direction: ltr;
+            text-align: right;
+        }
+
+        /*
+        ============================================
+        Quick Choice Buttons - أزرار الاختيار السريع
+        ============================================
+        */
+        .quick-choices {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .quick-btn {
+            flex: 1 1 calc(20% - 10px);
+            min-width: 50px;
+            padding: 12px 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius-sm);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            text-align: center;
+        }
+
+        .quick-btn:hover {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quick-btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: var(--shadow-md);
+        }
+
+        /*
+        ============================================
+        Range Slider - شريط التمرير
+        ============================================
+        */
+        .slider-container {
+            margin-top: 15px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .slider-value {
+            background: var(--primary-color);
+            color: white;
+            padding: 6px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-normal);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            box-shadow: var(--shadow-lg);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: none;
+            box-shadow: var(--shadow-md);
+        }
+
+        /*
+        ============================================
+        Price Display - عرض السعر
+        ============================================
+        */
+        .price-summary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin: 24px 0;
+            box-shadow: var(--shadow-md);
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .price-row:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .price-label {
+            font-size: 0.95rem;
+        }
+
+        .price-value {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .price-note {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .price-note::before {
+            content: "⚠️ ";
+        }
+
+        /*
+        ============================================
+        Submit Button - زر الإرسال
+        ============================================
+        */
+        .submit-btn {
+            width: 100%;
+            padding: 18px 32px;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            box-shadow: var(--shadow-md);
+            font-family: inherit;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /*
+        ============================================
+        Error Messages - رسائل الخطأ
+        ============================================
+        */
+        .error-message {
+            color: var(--error-color);
+            font-size: 0.85rem;
+            margin-top: 6px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .error-message.show {
+            display: flex;
+        }
+
+        .error-message::before {
+            content: "⚠️";
+        }
+
+        /*
+        ============================================
+        Modal - النافذة المنبثقة
+        ============================================
+        */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: all var(--transition-normal);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            color: var(--primary-dark);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .modal-text {
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 14px 24px;
+            border-radius: var(--radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-family: inherit;
+            border: none;
+        }
+
+        .modal-btn-confirm {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .modal-btn-confirm:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .modal-btn-cancel {
+            background: #f5f5f5;
+            color: var(--text-primary);
+        }
+
+        .modal-btn-cancel:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        /*
+        ============================================
+        Preview Modal - نافذة المعاينة
+        ============================================
+        */
+        .preview-modal .modal-content {
+            text-align: right;
+        }
+
+        .preview-message {
+            background: #f5f7fa;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin: 20px 0;
+            text-align: right;
+            font-family: monospace;
+            white-space: pre-wrap;
+            line-height: 1.8;
+            border: 1px solid #e0e0e0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        /*
+        ============================================
+        Extra Buttons - الأزرار الإضافية
+        ============================================
+        */
+        .extra-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .extra-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: var(--radius-md);
+            background: white;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            font-family: inherit;
+        }
+
+        .extra-btn:hover {
+            border-color: var(--primary-light);
+            background: #f5f7fa;
+            transform: translateY(-2px);
+        }
+
+        /*
+        ============================================
+        Responsive - التجاوب
+        ============================================
+        */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .booking-card {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .quick-btn {
+                flex: 1 1 calc(25% - 10px);
+                padding: 10px 5px;
+                font-size: 0.9rem;
+            }
+
+            .price-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 5px;
+            }
+
+            .modal-buttons {
+                flex-direction: column;
+            }
+
+            .extra-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 650px;
+            }
+
+            .booking-card {
+                padding: 40px;
+            }
+        }
+
+        /*
+        ============================================
+        Animations - الرسوم المتحركة
+        ============================================
+        */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .booking-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.02);
+            }
+        }
+
+        .price-summary {
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        /*
+        ============================================
+        Accessibility - إمكانية الوصول
+        ============================================
+        */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        input:disabled,
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="booking-card">
+            <div class="header">
+                <h1>🏟️ حجز الملعب</h1>
+                <p>املأ البيانات التالية لتأكيد حجزك</p>
+            </div>
+
+            <form id="bookingForm" novalidate>
+                <!-- الاسم -->
+                <div class="form-group">
+                    <label class="form-label" for="name">
+                        الاسم الكامل <span class="required">*</span>
+                    </label>
+                    <input 
+                        type="text" 
+                        id="name" 
+                        name="name" 
+                        class="form-input" 
+                        placeholder="اسمك الكامل"
+                        required
+                        aria-required="true"
+                        minlength="2"
+                    >
+                    <div class="error-message" id="nameError"></div>
+                </div>
+
+                <!-- رقم الهاتف -->
+                <div class="form-group">
+                    <label class="form-label" for="phone">
+                        رقم الهاتف <span class="required">*</span>
+                    </label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        class="form-input" 
+                        placeholder="٠٧٧٠٠٠٠٠٠٠"
+                        required
+                        aria-required="true"
+                        pattern="[0-9۰-۹]+"
+                    >
+                    <div class="error-message" id="phoneError"></div>
+                </div>
+
+                <!-- عدد الأشخاص -->
+                <div class="form-group">
+                    <label class="form-label">
+                        عدد الأشخاص <span class="required">*</span>
+                    </label>
+                    <div class="quick-choices" role="group" aria-label="اختيار عدد الأشخاص">
+                        <button type="button" class="quick-btn active" data-value="2">٢</button>
+                        <button type="button" class="quick-btn" data-value="3">٣</button>
+                        <button type="button" class="quick-btn" data-value="4">٤</button>
+                        <button type="button" class="quick-btn" data-value="5">٥</button>
+                        <button type="button" class="quick-btn" data-value="6">٦</button>
+                        <button type="button" class="quick-btn" data-value="7">٧</button>
+                        <button type="button" class="quick-btn" data-value="8">٨</button>
+                        <button type="button" class="quick-btn" data-value="9">٩</button>
+                        <button type="button" class="quick-btn" data-value="10">١٠</button>
+                    </div>
+                    <input 
+                        type="number" 
+                        id="persons" 
+                        name="persons" 
+                        class="form-input" 
+                        value="2"
+                        min="1"
+                        max="20"
+                        aria-label="عدد الأشخاص (يدوي)"
+                    >
+                    <div class="error-message" id="personsError"></div>
+                </div>
+
+                <!-- المدة -->
+                <div class="form-group">
+                    <label class="form-label">
+                        المدة (ساعات) <span class="required">*</span>
+                    </label>
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>ساعة واحدة</span>
+                            <span class="slider-value" id="hoursDisplay">المدة: ١ ساعة</span>
+                            <span>٦ ساعات</span>
+                        </div>
+                        <input 
+                            type="range" 
+                            id="hoursSlider" 
+                            name="hoursSlider"
+                            min="1" 
+                            max="6" 
+                            step="1" 
+                            value="1"
+                            aria-label="المدة بالساعات"
+                        >
+                    </div>
+                    <input 
+                        type="number" 
+                        id="hours" 
+                        name="hours" 
+                        class="form-input" 
+                        value="1"
+                        min="1"
+                        max="12"
+                        style="margin-top: 15px;"
+                        aria-label="المدة بالساعات (يدوي)"
+                    >
+                    <div class="error-message" id="hoursError"></div>
+                </div>
+
+                <!-- الملاحظات -->
+                <div class="form-group">
+                    <label class="form-label" for="notes">
+                        ملاحظات (اختياري)
+                    </label>
+                    <textarea 
+                        id="notes" 
+                        name="notes" 
+                        class="form-input" 
+                        placeholder="أي ملاحظات إضافية..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <!-- ملخص السعر -->
+                <div class="price-summary">
+                    <div class="price-row">
+                        <span class="price-label">السعر لكل ساعة:</span>
+                        <span class="price-value" id="hourlyRate">٥,٠٠٠ د.ع</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label">المدة:</span>
+                        <span class="price-value" id="totalHoursDisplay">١ ساعة</span>
+                    </div>
+                    <div class="price-row">
+                        <span class="price-label">السعر الإجمالي:</span>
+                        <span class="price-value" id="totalPrice">٥,٠٠٠ د.ع</span>
+                    </div>
+                    <div class="price-note">
+                        ملاحظة: السعر لن يُرسل في رسالة الواتساب
+                    </div>
+                </div>
+
+                <!-- زر الإرسال -->
+                <button type="submit" class="submit-btn">
+                    📱 إرسال الطلب
+                </button>
+
+                <!-- الأزرار الإضافية -->
+                <div class="extra-buttons">
+                    <button type="button" class="extra-btn" id="previewBtn">
+                        👁️ معاينة الرسالة
+                    </button>
+                    <button type="button" class="extra-btn" id="exportBtn">
+                        📊 تصدير CSV
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال التأكيد -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-icon">✅</div>
+            <h2 class="modal-title">تم تجهيز رسالة الحجز</h2>
+            <p class="modal-text">سيتم فتح واتساب الآن لإرسال طلب الحجز</p>
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn modal-btn-cancel" id="cancelBtn">
+                    إلغاء
+                </button>
+                <button type="button" class="modal-btn modal-btn-confirm" id="confirmBtn">
+                    📱 افتح واتساب
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال المعاينة -->
+    <div class="modal-overlay preview-modal" id="previewModal">
+        <div class="modal-content">
+            <h2 class="modal-title">معاينة رسالة الواتساب</h2>
+            <div class="preview-message" id="previewMessage"></div>
+            <div class="modal-buttons">
+                <button type="button" class="modal-btn modal-btn-confirm" id="previewConfirmBtn">
+                    ✅ موافق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================
+         * ⚙️ إعدادات المشروع - Project Configuration
+         * ============================================
+         * 
+         * يمكنك تعديل الإعدادات التالية حسب الحاجة:
+         * 
+         * 1. pricing: أسعار الساعة حسب عدد الأشخاص (بالدينار العراقي)
+         *    Price per hour based on number of people (IQD)
+         * 
+         * 2. whatsappNumber: رقم الواتساب (بدون +)
+         *    WhatsApp number (without +)
+         * 
+         * 3. constraints: القيود المفروضة على المدخلات
+         *    Input constraints
+         */
+
+        // ========== 1. تسعير الأسعار ==========
+        const pricing = {
+            1: 3000,
+            2: 5000,
+            3: 7000,
+            4: 9000,
+            5: 11000,
+            6: 13000,
+            7: 15000,
+            8: 17000,
+            9: 19000,
+            10: 21000
+        };
+
+        // ========== 2. رقم الواتساب ==========
+        // للعراق: 07765722688 -> 9647765722688
+        const whatsappNumber = "9647765722688";
+
+        // ========== 3. القيود ==========
+        const constraints = {
+            minPersons: 1,
+            maxPersons: 20,
+            maxPersonsWithPrice: 10,
+            minHours: 1,
+            maxHoursSlider: 6,
+            maxHoursInput: 12,
+            extraPricePerPerson: 2000 // السعر الإضافي لكل شخص بعد 10
+        };
+
+        /**
+         * ============================================
+         * 🧮 دوال التسعير - Pricing Functions
+         * ============================================
+         */
+
+        /**
+         * حساب السعر لكل ساعة بناءً على عدد الأشخاص
+         * Calculate hourly rate based on number of people
+         */
+        function calculateHourlyRate(persons) {
+            if (persons <= 10) {
+                return pricing[persons] || pricing[10];
+            }
+            // إذا كان العدد أكثر من 10، نستخدم المعادلة
+            // If more than 10, use the formula
+            return pricing[10] + constraints.extraPricePerPerson * (persons - 10);
+        }
+
+        /**
+         * حساب السعر الإجمالي
+         * Calculate total price
+         */
+        function calculateTotalPrice(persons, hours) {
+            const hourlyRate = calculateHourlyRate(persons);
+            return hourlyRate * hours;
+        }
+
+        /**
+         * تنسيق الرقم بالعملة العربية
+         * Format number to Arabic currency
+         */
+        function formatCurrency(number) {
+            // تحويل الأرقام إلى أرقام عربية
+            const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            const formatted = number.toLocaleString('ar-IQ');
+            return formatted + ' د.ع';
+        }
+
+        /**
+         * ============================================
+         * 📱 دوال الواتساب - WhatsApp Functions
+         * ============================================
+         */
+
+        /**
+         * إنشاء رسالة الواتساب
+         * Create WhatsApp message
+         */
+        function createWhatsAppMessage(data) {
+            const message = `السلام عليكم 👋
+أنا: ${data.name}
+هاتف: ${data.phone}
+حجز ملعب لعدد: ${data.persons} شخص
+المدة المطلوبة: ${data.hours} ساعة
+أي ملاحظات: ${data.notes || 'لا توجد'}
+شكراً، بانتظار تأكيدكم.`;
+            
+            return message;
+        }
+
+        /**
+         * فتح واتساب مع الرسالة
+         * Open WhatsApp with message
+         */
+        function openWhatsApp(message) {
+            const encodedMessage = encodeURIComponent(message);
+            const url = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            window.open(url, '_blank');
+        }
+
+        /**
+         * ============================================
+         * ✅ التحقق من البيانات - Validation
+         * ============================================
+         */
+
+        /**
+         * التحقق من صحة الاسم
+         * Validate name
+         */
+        function validateName(name) {
+            if (!name || name.trim().length < 2) {
+                return { valid: false, message: 'الرجاء إدخال الاسم الكامل (حرفان على الأقل)' };
+            }
+            return { valid: true };
+        }
+
+        /**
+         * التحقق من صحة رقم الهاتف
+         * Validate phone number
+         */
+        function validatePhone(phone) {
+            // إزالة أي أحرف غير أرقام
+            const cleanPhone = phone.replace(/[^\d]/g, '');
+            
+            if (!cleanPhone || cleanPhone.length < 10) {
+                return { valid: false, message: 'الرجاء إدخال رقم هاتف صحيح' };
+            }
+            return { valid: true };
+        }
+
+        /**
+         * التحقق من عدد الأشخاص
+         * Validate number of persons
+         */
+        function validatePersons(persons) {
+            const num = parseInt(persons);
+            if (isNaN(num) || num < constraints.minPersons || num > constraints.maxPersons) {
+                return { valid: false, message: `الرجاء إدخال عدد الأشخاص (${constraints.minPersons} - ${constraints.maxPersons})` };
+            }
+            return { valid: true };
+        }
+
+        /**
+         * التحقق من المدة
+         * Validate hours
+         */
+        function validateHours(hours) {
+            const num = parseInt(hours);
+            if (isNaN(num) || num < constraints.minHours) {
+                return { valid: false, message: 'الرجاء إدخال المدة (ساعة واحدة على الأقل)' };
+            }
+            return { valid: true };
+        }
+
+        /**
+         * التحقق من جميع الحقول
+         * Validate all fields
+         */
+        function validateForm() {
+            const name = document.getElementById('name').value;
+            const phone = document.getElementById('phone').value;
+            const persons = document.getElementById('persons').value;
+            const hours = document.getElementById('hours').value;
+
+            let isValid = true;
+
+            // التحقق من الاسم
+            const nameValidation = validateName(name);
+            showError('nameError', nameValidation);
+            if (!nameValidation.valid) {
+                document.getElementById('name').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('name').classList.remove('error');
+            }
+
+            // التحقق من الهاتف
+            const phoneValidation = validatePhone(phone);
+            showError('phoneError', phoneValidation);
+            if (!phoneValidation.valid) {
+                document.getElementById('phone').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('phone').classList.remove('error');
+            }
+
+            // التحقق من عدد الأشخاص
+            const personsValidation = validatePersons(persons);
+            showError('personsError', personsValidation);
+            if (!personsValidation.valid) {
+                document.getElementById('persons').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('persons').classList.remove('error');
+            }
+
+            // التحقق من المدة
+            const hoursValidation = validateHours(hours);
+            showError('hoursError', hoursValidation);
+            if (!hoursValidation.valid) {
+                document.getElementById('hours').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('hours').classList.remove('error');
+            }
+
+            return isValid;
+        }
+
+        /**
+         * عرض رسالة الخطأ
+         * Show error message
+         */
+        function showError(elementId, validation) {
+            const errorElement = document.getElementById(elementId);
+            if (!validation.valid) {
+                errorElement.textContent = validation.message;
+                errorElement.classList.add('show');
+            } else {
+                errorElement.textContent = '';
+                errorElement.classList.remove('show');
+            }
+        }
+
+        /**
+         * ============================================
+         * 💾 التخزين المحلي - Local Storage
+         * ============================================
+         */
+
+        /**
+         * حفظ البيانات في localStorage
+         * Save data to localStorage
+         */
+        function saveToLocalStorage(data) {
+            try {
+                localStorage.setItem('bookingData', JSON.stringify(data));
+            } catch (e) {
+                console.warn('LocalStorage غير متوفر', e);
+            }
+        }
+
+        /**
+         * استرجاع البيانات من localStorage
+         * Retrieve data from localStorage
+         */
+        function loadFromLocalStorage() {
+            try {
+                const data = localStorage.getItem('bookingData');
+                return data ? JSON.parse(data) : null;
+            } catch (e) {
+                console.warn('LocalStorage غير متوفر', e);
+                return null;
+            }
+        }
+
+        /**
+         * ============================================
+         * 📊 تصدير CSV - CSV Export
+         * ============================================
+         */
+
+        /**
+         * تصدير البيانات كملف CSV
+         * Export data as CSV file
+         */
+        function exportToCSV(data) {
+            const headers = ['الاسم', 'رقم الهاتف', 'عدد الأشخاص', 'المدة (ساعات)', 'ملاحظات', 'تاريخ الحجز'];
+            const row = [
+                data.name,
+                data.phone,
+                data.persons,
+                data.hours,
+                data.notes || '',
+                new Date().toLocaleString('ar-IQ')
+            ];
+
+            // تحويل إلى CSV مع دعم العربية
+            const csvContent = '\uFEFF' + headers.join(',') + '\n' + row.join(',');
+            
+            // إنشاء رابط التحميل
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', `booking_${Date.now()}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        /**
+         * ============================================
+         * 🎯 التهيئة والـ Event Listeners
+         * ============================================
+         */
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // العناصر
+            const form = document.getElementById('bookingForm');
+            const nameInput = document.getElementById('name');
+            const phoneInput = document.getElementById('phone');
+            const personsInput = document.getElementById('persons');
+            const hoursSlider = document.getElementById('hoursSlider');
+            const hoursInput = document.getElementById('hours');
+            const quickButtons = document.querySelectorAll('.quick-btn');
+            const previewBtn = document.getElementById('previewBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            
+            // مودالات
+            const confirmModal = document.getElementById('confirmModal');
+            const previewModal = document.getElementById('previewModal');
+            const confirmBtn = document.getElementById('confirmBtn');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const previewConfirmBtn = document.getElementById('previewConfirmBtn');
+
+            // تحميل البيانات المحفوظة
+            const savedData = loadFromLocalStorage();
+            if (savedData) {
+                nameInput.value = savedData.name || '';
+                phoneInput.value = savedData.phone || '';
+                if (savedData.persons) {
+                    personsInput.value = savedData.persons;
+                    updateQuickButtons(savedData.persons);
+                }
+                if (savedData.hours) {
+                    hoursSlider.value = savedData.hours;
+                    hoursInput.value = savedData.hours;
+                }
+                updatePriceDisplay();
+            }
+
+            /**
+             * تحديث عرض السعر
+             * Update price display
+             */
+            function updatePriceDisplay() {
+                const persons = parseInt(personsInput.value) || 2;
+                const hours = parseInt(hoursInput.value) || 1;
+                
+                const hourlyRate = calculateHourlyRate(persons);
+                const totalPrice = calculateTotalPrice(persons, hours);
+                
+                document.getElementById('hourlyRate').textContent = formatCurrency(hourlyRate);
+                document.getElementById('totalHoursDisplay').textContent = formatHours(hours);
+                document.getElementById('totalPrice').textContent = formatCurrency(totalPrice);
+            }
+
+            /**
+             * تنسيق الساعات بالعربية
+             * Format hours in Arabic
+             */
+            function formatHours(hours) {
+                if (hours === 1) return '١ ساعة';
+                if (hours === 2) return 'ساعتان';
+                return `${hours} ساعة`;
+            }
+
+            /**
+             * تحديث عرض المدة
+             * Update hours display
+             */
+            function updateHoursDisplay() {
+                const hours = parseInt(hoursSlider.value) || 1;
+                document.getElementById('hoursDisplay').textContent = `المدة: ${formatHours(hours)}`;
+            }
+
+            /**
+             * تحديث الأزرار السريعة
+             * Update quick buttons
+             */
+            function updateQuickButtons(value) {
+                quickButtons.forEach(btn => {
+                    if (parseInt(btn.dataset.value) === parseInt(value)) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            // أحداث أزرار الاختيار السريع
+            quickButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    personsInput.value = value;
+                    updateQuickButtons(value);
+                    updatePriceDisplay();
+                });
+            });
+
+            // مزامنة حقل عدد الأشخاص مع الأزرار
+            personsInput.addEventListener('input', function() {
+                updateQuickButtons(this.value);
+                updatePriceDisplay();
+            });
+
+            // مزامنة slider المدة مع حقل الإدخال
+            hoursSlider.addEventListener('input', function() {
+                hoursInput.value = this.value;
+                updateHoursDisplay();
+                updatePriceDisplay();
+            });
+
+            // مزامنة حقل الإدخال مع slider
+            hoursInput.addEventListener('input', function() {
+                let value = parseInt(this.value) || 1;
+                
+                // تطبيق القيود
+                if (value > constraints.maxHoursInput) {
+                    value = constraints.maxHoursInput;
+                }
+                if (value < constraints.minHours) {
+                    value = constraints.minHours;
+                }
+                
+                hoursSlider.value = Math.min(value, constraints.maxHoursSlider);
+                updateHoursDisplay();
+                updatePriceDisplay();
+            });
+
+            // حدث تقديم النموذج
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!validateForm()) {
+                    return;
+                }
+
+                // حفظ البيانات
+                const data = {
+                    name: nameInput.value,
+                    phone: phoneInput.value,
+                    persons: personsInput.value,
+                    hours: hoursInput.value,
+                    notes: document.getElementById('notes').value
+                };
+                saveToLocalStorage(data);
+
+                // عرض مودال التأكيد
+                confirmModal.classList.add('show');
+            });
+
+            // زر التأكيد
+            confirmBtn.addEventListener('click', function() {
+                const data = {
+                    name: nameInput.value,
+                    phone: phoneInput.value,
+                    persons: personsInput.value,
+                    hours: hoursInput.value,
+                    notes: document.getElementById('notes').value
+                };
+                
+                const message = createWhatsAppMessage(data);
+                openWhatsApp(message);
+                confirmModal.classList.remove('show');
+            });
+
+            // زر الإلغاء
+            cancelBtn.addEventListener('click', function() {
+                confirmModal.classList.remove('show');
+            });
+
+            // زر المعاينة
+            previewBtn.addEventListener('click', function() {
+                if (!validateForm()) {
+                    return;
+                }
+
+                const data = {
+                    name: nameInput.value,
+                    phone: phoneInput.value,
+                    persons: personsInput.value,
+                    hours: hoursInput.value,
+                    notes: document.getElementById('notes').value
+                };
+
+                const message = createWhatsAppMessage(data);
+                document.getElementById('previewMessage').textContent = message;
+                previewModal.classList.add('show');
+            });
+
+            // إغلاق مودال المعاينة
+            previewConfirmBtn.addEventListener('click', function() {
+                previewModal.classList.remove('show');
+            });
+
+            // زر تصدير CSV
+            exportBtn.addEventListener('click', function() {
+                if (!validateForm()) {
+                    return;
+                }
+
+                const data = {
+                    name: nameInput.value,
+                    phone: phoneInput.value,
+                    persons: personsInput.value,
+                    hours: hoursInput.value,
+                    notes: document.getElementById('notes').value
+                };
+
+                exportToCSV(data);
+            });
+
+            // إغلاق المودالات عند النقر خارجها
+            [confirmModal, previewModal].forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        modal.classList.remove('show');
+                    }
+                });
+            });
+
+            // تحديث السعر عند تحميل الصفحة
+            updatePriceDisplay();
+            updateHoursDisplay();
+        });
+    </script>
+</body>
+</html>
+
